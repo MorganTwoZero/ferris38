@@ -1,0 +1,62 @@
+#include <dt-bindings/zmk/input_transform.h>
+#include <input/processors.dtsi>
+#include <behaviors/input_gestures_accel.dtsi>
+
+#include "ferris38.dtsi"
+
+&kscan0 {
+    col-gpios
+            = <&pro_micro 16 GPIO_ACTIVE_HIGH>
+            , <&pro_micro 20 GPIO_ACTIVE_HIGH>
+            , <&pro_micro 18 GPIO_ACTIVE_HIGH>
+            , <&pro_micro 9 GPIO_ACTIVE_HIGH>
+            , <&pro_micro 8 GPIO_ACTIVE_HIGH>
+            ;
+        row-gpios
+            = <&pro_micro 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&pro_micro 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&pro_micro 6 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&pro_micro 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            ;
+};
+
+&spi0 {
+    status = "okay";
+    cs-gpios = <&pro_micro 3 GPIO_ACTIVE_LOW>;
+
+    glidepoint: glidepoint@0 {
+        compatible = "cirque,pinnacle";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+        status = "okay";
+        data-ready-gpios = <&pro_micro 4 (GPIO_ACTIVE_HIGH)>;
+
+        sensitivity = "4x";
+        sleep-mode-enable;
+        data-mode = "relative";
+        // primary-tap-enable;
+        swap-xy;
+        invert-y;
+        // invert-x;
+    };
+};
+
+&glidepoint_listener {
+    status = "okay";
+    device = <&glidepoint>;
+    input-processors = <
+        &pointer_accel      // Acceleration processor
+        &zip_xy_scaler 10 4
+        // &zip_xy_to_scroll_mapper
+    >;
+};
+
+&pointer_accel {
+    input-type = <INPUT_EV_REL>;  // For relative input devices
+    track-remainders;             // Accumulate fractional movements
+    min-factor = <800>;          // 0.8x at very slow speeds
+    max-factor = <3000>;         // 3.0x at fast speeds
+    speed-threshold = <1200>;     // 1200 counts/sec for 1x
+    speed-max = <6000>;          // 6000 counts/sec for max accel
+    acceleration-exponent = <2>;  // Quadratic acceleration curve
+};

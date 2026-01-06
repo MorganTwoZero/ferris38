@@ -1,3 +1,4 @@
+name: zmk-keyboard-ferris38
 build:
   settings:
     board_root: .
